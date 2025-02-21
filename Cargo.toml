@@ -27,7 +27,7 @@ name = "glow"
 path = "src/lib.rs"
 
 [dependencies]
-log = { version = "0.4.16", optional = true }
+log = { version = "0.4" }
 
 [features]
 debug_trace_calls = []
