@@ -1202,6 +1202,20 @@ impl HasContext for Context {
         value
     }
 
+    unsafe fn get_sampler_parameter_i32(&self, sampler: Self::Sampler, parameter: u32) -> i32 {
+        let gl = &self.raw;
+        let mut value = 0;
+        gl.GetSamplerParameteriv(sampler.0.get(), parameter, &mut value);
+        value
+    }
+
+    unsafe fn get_sampler_parameter_f32(&self, sampler: Self::Sampler, parameter: u32) -> f32 {
+        let gl = &self.raw;
+        let mut value = 0f32;
+        gl.GetSamplerParameterfv(sampler.0.get(), parameter, &mut value);
+        value
+    }
+
     unsafe fn get_parameter_i32(&self, parameter: u32) -> i32 {
         let gl = &self.raw;
         let mut value = 0;

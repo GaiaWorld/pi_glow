@@ -497,6 +497,8 @@ pub trait HasContext {
     unsafe fn get_tex_parameter_i32(&self, target: u32, parameter: u32) -> i32;
 
     unsafe fn get_buffer_parameter_i32(&self, target: u32, parameter: u32) -> i32;
+    unsafe fn get_sampler_parameter_i32(&self, sampler: Self::Sampler, parameter: u32) -> i32;
+    unsafe fn get_sampler_parameter_f32(&self, sampler: Self::Sampler, parameter: u32) -> f32;
 
     unsafe fn get_parameter_i32(&self, parameter: u32) -> i32;
 

@@ -1358,12 +1358,14 @@ impl Context {
         data: &js_sys::Object,
     ) {
         match self.raw {
-            RawRenderingContext::WebGl1(ref gl) => gl.compressed_tex_sub_image_2d_with_array_buffer_view(
-                target, level, x_offset, y_offset, width, height, format, data,
-            ),
-            RawRenderingContext::WebGl2(ref gl) => gl.compressed_tex_sub_image_2d_with_array_buffer_view(
-                target, level, x_offset, y_offset, width, height, format, data,
-            ),
+            RawRenderingContext::WebGl1(ref gl) => gl
+                .compressed_tex_sub_image_2d_with_array_buffer_view(
+                    target, level, x_offset, y_offset, width, height, format, data,
+                ),
+            RawRenderingContext::WebGl2(ref gl) => gl
+                .compressed_tex_sub_image_2d_with_array_buffer_view(
+                    target, level, x_offset, y_offset, width, height, format, data,
+                ),
         }
     }
 
@@ -1381,11 +1383,13 @@ impl Context {
         data: &js_sys::Object,
     ) {
         match self.raw {
-            RawRenderingContext::WebGl1(ref _gl) => panic!("Compressed sub image 3D is not supported"),
-            RawRenderingContext::WebGl2(ref gl) => gl.compressed_tex_sub_image_3d_with_array_buffer_view(
-                target, level, x_offset, y_offset, z_offset, width, height, depth, format,
-                data,
-            ),
+            RawRenderingContext::WebGl1(ref _gl) => {
+                panic!("Compressed sub image 3D is not supported")
+            }
+            RawRenderingContext::WebGl2(ref gl) => gl
+                .compressed_tex_sub_image_3d_with_array_buffer_view(
+                    target, level, x_offset, y_offset, z_offset, width, height, depth, format, data,
+                ),
         }
     }
 }
@@ -2698,6 +2702,14 @@ impl HasContext for Context {
         .unwrap_or(0)
     }
 
+    unsafe fn get_sampler_parameter_i32(&self, _sampler: Self::Sampler, _parameter: u32) -> i32 {
+        // Web 形态 web-sys 无统一 sampler 参数口——返回默认值（本层采样回读=桌面探针专用）。
+        0
+    }
+
+    unsafe fn get_sampler_parameter_f32(&self, _sampler: Self::Sampler, _parameter: u32) -> f32 {
+        0f32
+    }
     unsafe fn get_buffer_parameter_i32(&self, target: u32, parameter: u32) -> i32 {
         match self.raw {
             RawRenderingContext::WebGl1(ref gl) => gl.get_buffer_parameter(target, parameter),
@@ -3992,7 +4004,6 @@ impl HasContext for Context {
         }
     }
 
-
     unsafe fn tex_sub_image_3d(
         &self,
         target: u32,
@@ -4081,13 +4092,13 @@ impl HasContext for Context {
                         (range.end - range.start) as i32,
                         range.start as i32,
                     );
-                },
+                }
                 CompressedPixelUnpackData::Slice(data) => {
                     let len = data.len() as u32;
                     let data = texture_data_view(UNSIGNED_BYTE, data);
                     gl.compressed_tex_sub_image_3d_with_array_buffer_view_and_u32(
                         target, level, x_offset, y_offset, z_offset, width, height, depth, format,
-                        &data, 0
+                        &data, 0,
                     );
                 }
             },
@@ -4940,9 +4951,11 @@ impl HasContext for Context {
 
         match self.raw {
             RawRenderingContext::WebGl1(ref _gl) => panic!("Uniform blocks are not supported"),
+            // fork 订正：JS 对越界 index 返回 null（非错误）；本面合同与桌面侧同形=越界得空串，
+            // 上游 .unwrap() 直炸——与桌面共用「空串探测」上层惯用法者依赖此语义。
             RawRenderingContext::WebGl2(ref gl) => gl
                 .get_active_uniform_block_name(raw_program, uniform_block_index)
-                .unwrap(),
+                .unwrap_or_default(),
         }
     }
 
